@@ -1,0 +1,740 @@
+import React, { useState } from 'react';
+import { CheckCircle2, XCircle, RotateCcw, Award } from 'lucide-react';
+
+const TransportLayerExam = () => {
+  const questions = [
+    {
+      id: 1,
+      question: "In the rdt2.0 protocol, what is the primary purpose of using sequence numbers?",
+      options: [
+        "To detect corrupted packets",
+        "To allow the receiver to detect and discard duplicate packets",
+        "To implement flow control",
+        "To measure round-trip time"
+      ],
+      correct: 1
+    },
+    {
+      id: 2,
+      question: "Why does rdt2.1 use only two sequence numbers (0 and 1) in the stop-and-wait protocol?",
+      options: [
+        "To minimize header overhead",
+        "Because the sender only needs to distinguish between the current packet and the previous packet",
+        "To simplify the receiver's buffer management",
+        "Because TCP only supports two sequence numbers"
+      ],
+      correct: 1
+    },
+    {
+      id: 3,
+      question: "In rdt3.0, what happens if an ACK is delayed but not lost, causing a timeout at the sender?",
+      options: [
+        "The connection is terminated",
+        "The packet is retransmitted and the receiver will detect it as a duplicate using sequence numbers",
+        "The sender waits indefinitely for the ACK",
+        "The receiver sends a NAK"
+      ],
+      correct: 1
+    },
+    {
+      id: 4,
+      question: "Given a 10 Gbps link, 20 ms RTT, and 8000-bit packets, what is the utilization of stop-and-wait protocol?",
+      options: [
+        "0.00004",
+        "0.0004",
+        "0.004",
+        "0.04"
+      ],
+      correct: 0
+    },
+    {
+      id: 5,
+      question: "In Selective Repeat with window size N=4 and sequence numbers 0,1,2,3, why can ambiguity occur?",
+      options: [
+        "Because the receiver cannot distinguish between new packets and retransmissions",
+        "Because the window size equals the sequence number space",
+        "Because ACKs can be lost",
+        "Because of network delays"
+      ],
+      correct: 1
+    },
+    {
+      id: 6,
+      question: "What is the minimum relationship required between sequence number space size (K) and window size (N) in Selective Repeat to avoid ambiguity?",
+      options: [
+        "K ≥ N",
+        "K ≥ 2N",
+        "K > 2N",
+        "K = N + 1"
+      ],
+      correct: 2
+    },
+    {
+      id: 7,
+      question: "In pipelined protocols, what is the primary advantage over stop-and-wait?",
+      options: [
+        "Simpler implementation",
+        "Better error detection",
+        "Higher channel utilization",
+        "Lower memory requirements"
+      ],
+      correct: 2
+    },
+    {
+      id: 8,
+      question: "In TCP, what does the sequence number in a segment represent?",
+      options: [
+        "The segment number in the transmission",
+        "The byte-stream number of the first data byte in the segment",
+        "The number of bytes sent so far",
+        "The packet ID in the network layer"
+      ],
+      correct: 1
+    },
+    {
+      id: 9,
+      question: "What does the acknowledgment number in a TCP segment indicate?",
+      options: [
+        "The last byte successfully received",
+        "The sequence number of the next expected byte",
+        "The total number of bytes acknowledged",
+        "The number of segments received"
+      ],
+      correct: 1
+    },
+    {
+      id: 10,
+      question: "In TCP's timeout calculation, EstimatedRTT uses an EWMA with α = 0.125. What does this mean?",
+      options: [
+        "Recent samples have less influence than older samples",
+        "All samples are weighted equally",
+        "Recent samples have more influence, with exponentially decreasing weights for older samples",
+        "Only the most recent sample is used"
+      ],
+      correct: 2
+    },
+    {
+      id: 11,
+      question: "The TCP timeout interval is calculated as: TimeoutInterval = EstimatedRTT + 4*DevRTT. Why is the safety margin needed?",
+      options: [
+        "To account for transmission delays",
+        "To handle variations in RTT measurements",
+        "To prevent congestion",
+        "To implement flow control"
+      ],
+      correct: 1
+    },
+    {
+      id: 12,
+      question: "What triggers TCP fast retransmit?",
+      options: [
+        "A single duplicate ACK",
+        "Two duplicate ACKs",
+        "Three duplicate ACKs",
+        "Four duplicate ACKs"
+      ],
+      correct: 2
+    },
+    {
+      id: 13,
+      question: "Why does TCP use cumulative acknowledgments?",
+      options: [
+        "To reduce the number of ACKs sent",
+        "To simplify implementation and handle lost ACKs gracefully",
+        "To implement congestion control",
+        "To support full-duplex communication"
+      ],
+      correct: 1
+    },
+    {
+      id: 14,
+      question: "In TCP, when does the receiver send a delayed ACK (waiting up to 500ms)?",
+      options: [
+        "When an out-of-order segment arrives",
+        "When detecting a gap in sequence numbers",
+        "When an in-order segment arrives with expected seq# and all previous data is ACKed",
+        "When the receive buffer is full"
+      ],
+      correct: 2
+    },
+    {
+      id: 15,
+      question: "What does TCP flow control prevent?",
+      options: [
+        "Network congestion",
+        "Packet loss in the network",
+        "The sender from overwhelming the receiver's buffer",
+        "Duplicate packets"
+      ],
+      correct: 2
+    },
+    {
+      id: 16,
+      question: "The rwnd (receive window) field in TCP indicates:",
+      options: [
+        "The size of the sender's buffer",
+        "The number of free bytes in the receiver's buffer",
+        "The current congestion window size",
+        "The maximum segment size"
+      ],
+      correct: 1
+    },
+    {
+      id: 17,
+      question: "How does the TCP sender use the rwnd value?",
+      options: [
+        "It sets the timeout interval based on rwnd",
+        "It limits the amount of unACKed data to not exceed rwnd",
+        "It adjusts the segment size",
+        "It controls the retransmission rate"
+      ],
+      correct: 1
+    },
+    {
+      id: 18,
+      question: "In TCP's three-way handshake, what does the SYN bit indicate?",
+      options: [
+        "The segment contains data",
+        "This is a connection establishment request",
+        "The connection is being terminated",
+        "Acknowledgment of received data"
+      ],
+      correct: 1
+    },
+    {
+      id: 19,
+      question: "Why is a two-way handshake insufficient for reliable connection establishment?",
+      options: [
+        "It cannot handle packet loss",
+        "It's too slow",
+        "It can lead to half-open connections when old connection requests are delayed",
+        "It doesn't support full-duplex communication"
+      ],
+      correct: 2
+    },
+    {
+      id: 20,
+      question: "In TCP connection establishment, what information is exchanged during the handshake?",
+      options: [
+        "Only port numbers",
+        "Initial sequence numbers, buffer sizes, and connection parameters",
+        "Application data only",
+        "Routing information"
+      ],
+      correct: 1
+    },
+    {
+      id: 21,
+      question: "What is the fundamental difference between flow control and congestion control?",
+      options: [
+        "Flow control is end-to-end, congestion control is network-wide",
+        "Flow control prevents receiver overflow, congestion control prevents network congestion",
+        "Flow control is faster than congestion control",
+        "They are the same thing"
+      ],
+      correct: 1
+    },
+    {
+      id: 22,
+      question: "In congestion scenario 2 with finite buffers, what causes 'wasted capacity'?",
+      options: [
+        "Slow transmission rates",
+        "Large propagation delays",
+        "Retransmissions (both necessary and premature timeouts)",
+        "Small buffer sizes"
+      ],
+      correct: 2
+    },
+    {
+      id: 23,
+      question: "In congestion scenario 3 with multi-hop paths, what happens when packets are dropped at downstream routers?",
+      options: [
+        "Only the current transmission is wasted",
+        "All upstream transmission capacity and buffering for that packet was wasted",
+        "The connection is reset",
+        "Nothing significant"
+      ],
+      correct: 1
+    },
+    {
+      id: 24,
+      question: "What is the main difference between end-end and network-assisted congestion control?",
+      options: [
+        "Speed of reaction",
+        "Whether routers provide explicit feedback about congestion",
+        "Which layer implements it",
+        "The timeout values used"
+      ],
+      correct: 1
+    },
+    {
+      id: 25,
+      question: "In TCP's AIMD (Additive Increase Multiplicative Decrease), what happens during additive increase?",
+      options: [
+        "cwnd doubles every RTT",
+        "cwnd increases by 1 MSS every RTT",
+        "cwnd increases by 1 MSS for every ACK",
+        "cwnd remains constant"
+      ],
+      correct: 1
+    },
+    {
+      id: 26,
+      question: "During TCP's multiplicative decrease (in Reno), what happens to cwnd upon detecting loss via triple duplicate ACK?",
+      options: [
+        "cwnd is set to 1 MSS",
+        "cwnd is cut in half",
+        "cwnd is reduced by 1 MSS",
+        "cwnd remains unchanged"
+      ],
+      correct: 1
+    },
+    {
+      id: 27,
+      question: "In TCP slow start, how does cwnd grow?",
+      options: [
+        "Linearly with time",
+        "Doubles every RTT (exponentially)",
+        "Increases by 1 MSS per RTT",
+        "Remains constant"
+      ],
+      correct: 1
+    },
+    {
+      id: 28,
+      question: "What is the purpose of the ssthresh (slow start threshold) variable in TCP?",
+      options: [
+        "To determine the maximum segment size",
+        "To determine when to switch from slow start to congestion avoidance",
+        "To calculate the timeout interval",
+        "To implement flow control"
+      ],
+      correct: 1
+    },
+    {
+      id: 29,
+      question: "When does TCP transition from slow start to congestion avoidance?",
+      options: [
+        "After the first RTT",
+        "When cwnd reaches ssthresh",
+        "When packet loss is detected",
+        "After three-way handshake"
+      ],
+      correct: 1
+    },
+    {
+      id: 30,
+      question: "In TCP Reno, what happens when a timeout occurs?",
+      options: [
+        "cwnd is halved",
+        "cwnd is set to 1 MSS and ssthresh is set to cwnd/2",
+        "Only ssthresh is updated",
+        "Nothing changes"
+      ],
+      correct: 1
+    },
+    {
+      id: 31,
+      question: "What is the key innovation of TCP CUBIC compared to standard TCP?",
+      options: [
+        "It uses a cubic function to adjust cwnd as a function of time since last loss",
+        "It increases cwnd three times faster",
+        "It never decreases cwnd",
+        "It eliminates slow start"
+      ],
+      correct: 0
+    },
+    {
+      id: 32,
+      question: "In TCP CUBIC, what is W_max?",
+      options: [
+        "The maximum possible window size",
+        "The window size when congestion loss was last detected",
+        "The receiver's buffer size",
+        "The bandwidth-delay product"
+      ],
+      correct: 1
+    },
+    {
+      id: 33,
+      question: "Why does TCP CUBIC approach W_max cautiously?",
+      options: [
+        "To avoid immediate packet loss since congestion occurred at W_max before",
+        "Due to protocol specifications",
+        "To save bandwidth",
+        "For backward compatibility"
+      ],
+      correct: 0
+    },
+    {
+      id: 34,
+      question: "What is the 'bandwidth-delay product' in the context of TCP?",
+      options: [
+        "The product of cwnd and RTT",
+        "The ideal amount of in-flight data: bottleneck_bandwidth × min_RTT",
+        "The maximum throughput",
+        "The buffer size at the bottleneck"
+      ],
+      correct: 1
+    },
+    {
+      id: 35,
+      question: "What is the main goal of BBR (Bottleneck Bandwidth and RTT) congestion control?",
+      options: [
+        "Maximize throughput at any cost",
+        "Keep the pipe just full but no fuller to minimize delay while maximizing throughput",
+        "Minimize packet loss",
+        "Maximize fairness"
+      ],
+      correct: 1
+    },
+    {
+      id: 36,
+      question: "How does BBR differ from loss-based TCP congestion control?",
+      options: [
+        "BBR uses delay measurements instead of waiting for loss",
+        "BBR is faster",
+        "BBR doesn't use ACKs",
+        "BBR only works on high-speed networks"
+      ],
+      correct: 0
+    },
+    {
+      id: 37,
+      question: "In Explicit Congestion Notification (ECN), how is congestion signaled?",
+      options: [
+        "Through packet loss",
+        "Routers mark bits in the IP header; receiver echoes this in ACK to sender",
+        "Through ICMP messages",
+        "By measuring RTT"
+      ],
+      correct: 1
+    },
+    {
+      id: 38,
+      question: "Is TCP fair when multiple connections share a bottleneck link with the same RTT?",
+      options: [
+        "No, it always favors newer connections",
+        "Yes, under idealized conditions each gets approximately equal share",
+        "No, it's random",
+        "Yes, but only with network-assisted congestion control"
+      ],
+      correct: 1
+    },
+    {
+      id: 39,
+      question: "Why might TCP not be fair when competing with UDP flows?",
+      options: [
+        "UDP is faster than TCP",
+        "UDP doesn't implement congestion control, so doesn't back off during congestion",
+        "TCP always has priority",
+        "They use different port numbers"
+      ],
+      correct: 1
+    },
+    {
+      id: 40,
+      question: "If an application opens 10 parallel TCP connections instead of 1, what happens to its bandwidth share?",
+      options: [
+        "It remains the same",
+        "It gets approximately 10 times more bandwidth than a single connection",
+        "It gets less bandwidth due to overhead",
+        "All connections are rejected"
+      ],
+      correct: 1
+    },
+    {
+      id: 41,
+      question: "In the context of QUIC, what is a 'stream'?",
+      options: [
+        "A physical network connection",
+        "An independent logical channel with its own reliable data transfer within a QUIC connection",
+        "A type of packet",
+        "A congestion control algorithm"
+      ],
+      correct: 1
+    },
+    {
+      id: 42,
+      question: "What problem does QUIC solve with its multiple streams feature?",
+      options: [
+        "Slow connection establishment",
+        "Head-of-Line (HOL) blocking that occurs in HTTP/2 over TCP",
+        "High bandwidth usage",
+        "Security vulnerabilities"
+      ],
+      correct: 1
+    },
+    {
+      id: 43,
+      question: "How does QUIC handle congestion control across multiple streams?",
+      options: [
+        "Each stream has independent congestion control",
+        "All streams share common congestion control",
+        "QUIC doesn't implement congestion control",
+        "Only the first stream has congestion control"
+      ],
+      correct: 1
+    },
+    {
+      id: 44,
+      question: "What is a key advantage of implementing QUIC at the application layer over UDP?",
+      options: [
+        "Better performance than kernel-level implementations",
+        "Can be updated at 'app frequency' without waiting for OS updates",
+        "Doesn't require network support",
+        "Uses less bandwidth"
+      ],
+      correct: 1
+    },
+    {
+      id: 45,
+      question: "How quickly can QUIC establish a connection with all security and reliability parameters?",
+      options: [
+        "Always requires 3 RTTs like TCP",
+        "Can be done in 1 RTT or even 0 RTT for repeated connections",
+        "Requires 2 RTTs minimum",
+        "Takes longer than TCP"
+      ],
+      correct: 1
+    },
+    {
+      id: 46,
+      question: "In Selective Repeat, when does the receiver deliver buffered out-of-order packets to the application?",
+      options: [
+        "Immediately upon receipt",
+        "When all gaps are filled and packets can be delivered in order",
+        "After a timeout",
+        "Only when the sender requests it"
+      ],
+      correct: 1
+    },
+    {
+      id: 47,
+      question: "What is the purpose of the checksum field in TCP?",
+      options: [
+        "To encrypt the data",
+        "To detect bit errors in the transmitted segment",
+        "To identify the connection",
+        "To implement congestion control"
+      ],
+      correct: 1
+    },
+    {
+      id: 48,
+      question: "When TCP is in fast recovery state (after receiving 3 duplicate ACKs), what is cwnd set to?",
+      options: [
+        "1 MSS",
+        "ssthresh",
+        "ssthresh + 3 MSS",
+        "Previous cwnd value"
+      ],
+      correct: 2
+    },
+    {
+      id: 49,
+      question: "Given a bottleneck link rate R and N TCP connections, what should each connection ideally receive?",
+      options: [
+        "R bytes per second",
+        "R/N throughput",
+        "R/(N-1) throughput",
+        "Equal to the slowest connection"
+      ],
+      correct: 1
+    },
+    {
+      id: 50,
+      question: "Why does increasing in-flight data beyond the bandwidth-delay product increase RTT but not throughput?",
+      options: [
+        "The network drops extra packets",
+        "The bottleneck link is already transmitting at full rate R; extra data just queues up",
+        "The sender stops transmitting",
+        "The receiver's buffer fills up"
+      ],
+      correct: 1
+    }
+  ];
+
+  const [answers, setAnswers] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [score, setScore] = useState(0);
+
+  const handleAnswer = (questionId, optionIndex) => {
+    if (!submitted) {
+      setAnswers({ ...answers, [questionId]: optionIndex });
+    }
+  };
+
+  const handleSubmit = () => {
+    let correctCount = 0;
+    questions.forEach(q => {
+      if (answers[q.id] === q.correct) {
+        correctCount++;
+      }
+    });
+    setScore(correctCount);
+    setSubmitted(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleReset = () => {
+    setAnswers({});
+    setSubmitted(false);
+    setScore(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const getOptionClass = (questionId, optionIndex) => {
+    if (!submitted) {
+      return answers[questionId] === optionIndex
+        ? 'bg-blue-100 border-blue-500'
+        : 'bg-white hover:bg-gray-50';
+    }
+
+    const question = questions.find(q => q.id === questionId);
+    const isCorrect = question.correct === optionIndex;
+    const isSelected = answers[questionId] === optionIndex;
+
+    if (isCorrect) {
+      return 'bg-green-100 border-green-500';
+    }
+    if (isSelected && !isCorrect) {
+      return 'bg-red-100 border-red-500';
+    }
+    return 'bg-white';
+  };
+
+  const answeredCount = Object.keys(answers).length;
+  const percentage = submitted ? ((score / questions.length) * 100).toFixed(1) : 0;
+
+  return (
+    <div className="max-w-4xl mx-auto p-6 bg-gray-50 min-h-screen">
+      <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
+        <h1 className="text-3xl font-bold text-gray-800 mb-2">
+          Transport Layer Comprehensive Exam
+        </h1>
+        <p className="text-gray-600 mb-4">
+          50 questions covering RDT protocols, TCP, congestion control, and QUIC
+        </p>
+        
+        {!submitted ? (
+          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+            <div>
+              <p className="text-sm text-gray-600">Progress</p>
+              <p className="text-2xl font-bold text-blue-600">
+                {answeredCount} / {questions.length}
+              </p>
+            </div>
+            <button
+              onClick={handleSubmit}
+              disabled={answeredCount !== questions.length}
+              className={`px-6 py-3 rounded-lg font-semibold text-white transition-all ${
+                answeredCount === questions.length
+                  ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
+                  : 'bg-gray-400 cursor-not-allowed'
+              }`}
+            >
+              Submit Exam
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between p-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg text-white">
+              <div>
+                <p className="text-sm opacity-90">Your Score</p>
+                <p className="text-4xl font-bold">{score} / {questions.length}</p>
+                <p className="text-lg">{percentage}%</p>
+              </div>
+              <Award className="w-16 h-16 opacity-90" />
+            </div>
+            
+            <div className="flex gap-4">
+              <button
+                onClick={handleReset}
+                className="flex-1 px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-semibold transition-all flex items-center justify-center gap-2"
+              >
+                <RotateCcw className="w-5 h-5" />
+                Retake Exam
+              </button>
+            </div>
+
+            <div className="p-4 bg-gray-50 rounded-lg">
+              <h3 className="font-semibold text-gray-700 mb-2">Performance Breakdown:</h3>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-5 h-5 text-green-600" />
+                  <span>Correct: {score}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <XCircle className="w-5 h-5 text-red-600" />
+                  <span>Incorrect: {questions.length - score}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-6">
+        {questions.map((question, idx) => (
+          <div key={question.id} className="bg-white rounded-lg shadow-md p-6">
+            <div className="flex items-start gap-4 mb-4">
+              <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">
+                {idx + 1}
+              </div>
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                  {question.question}
+                </h3>
+                
+                <div className="space-y-3">
+                  {question.options.map((option, optionIdx) => (
+                    <button
+                      key={optionIdx}
+                      onClick={() => handleAnswer(question.id, optionIdx)}
+                      disabled={submitted}
+                      className={`w-full text-left p-4 border-2 rounded-lg transition-all ${getOptionClass(
+                        question.id,
+                        optionIdx
+                      )} ${!submitted ? 'cursor-pointer' : 'cursor-default'}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex-shrink-0 w-6 h-6 rounded-full border-2 border-gray-400 flex items-center justify-center">
+                          {answers[question.id] === optionIdx && (
+                            <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
+                          )}
+                        </div>
+                        <span className="text-gray-700">{option}</span>
+                        {submitted && question.correct === optionIdx && (
+                          <CheckCircle2 className="ml-auto w-6 h-6 text-green-600 flex-shrink-0" />
+                        )}
+                        {submitted &&
+                          answers[question.id] === optionIdx &&
+                          question.correct !== optionIdx && (
+                            <XCircle className="ml-auto w-6 h-6 text-red-600 flex-shrink-0" />
+                          )}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {!submitted && answeredCount === questions.length && (
+        <div className="fixed bottom-6 right-6">
+          <button
+            onClick={handleSubmit}
+            className="px-8 py-4 bg-green-600 hover:bg-green-700 text-white rounded-full font-bold shadow-lg transition-all transform hover:scale-105"
+          >
+            Submit Exam →
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default TransportLayerExam;
